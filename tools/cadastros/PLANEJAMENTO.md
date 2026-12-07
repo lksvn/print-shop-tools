@@ -16,7 +16,7 @@ v1 pronta (2026-11-17). As outras ferramentas leem os dados que ela edita.
 - [x] **Papéis e preços**: uma tabela com os papéis nas linhas e as folhas nas colunas, com o preço em cada célula. Célula vazia = papel indisponível naquela folha. Já vem com os 5 papéis citados pelo especialista, com preço zerado.
 - [x] **Produção**: sangria (mm), margem de segurança (mm), DPI mínimo (300), fonte mínima (10 pt), espaço entre artes (mm) e margem da máquina (mm), estes dois usados no Aproveitamento de folha.
 - [x] **Prazos de produção** com nome, de/até em dias úteis (0 = no dia). O primeiro é o padrão (orçamentos, respostas prontas, pedidos novos da Fila); cada produto pronto escolhe um. Na mensagem: "hoje", uma data (prazo fixo) ou "de 3 a 5 dias úteis".
-- [x] **Modelo da mensagem de orçamento**, com campos como `{cliente}`, `{itens}`, `{total}`, `{prazo}`.
+- [x] **Modelo da mensagem de orçamento**, com campos como `{cliente}`, `{itens}`, `{total}`, `{prazo}`. Os campos entram por tags com tooltip (`TextoComCampos`, o mesmo editor das Respostas prontas).
 - [x] **Exportar/importar** tudo num arquivo .json (backup e cópia para outro computador). O arquivo é validado antes de entrar.
 
 ## Futuras features

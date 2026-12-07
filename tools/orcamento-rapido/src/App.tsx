@@ -1,20 +1,6 @@
 import { useId, useMemo, useState } from 'react'
-import { calcularOrcamento, carregarDados, precoDe, reais, textoDosItens, valoresAutomaticos, type ItemOrcamento } from '@pst/dados'
-import {
-  BotaoCopiar,
-  BotaoPix,
-  Button,
-  Card,
-  faltando,
-  Input,
-  InputTelefone,
-  Label,
-  Select,
-  linkWhatsapp,
-  montar,
-  preencher,
-  Topo,
-} from '@pst/ui'
+import { calcularOrcamento, carregarDados, precoDe, reais, textoDosItens, prazoDe, textoPrazo, valoresAutomaticos, type ItemOrcamento } from '@pst/dados'
+import { BotaoCopiar, BotaoPix, Button, Card, faltando, Input, InputTelefone, Label, linkWhatsapp, MensagemEditavel, montar, preencher, Select, Topo } from '@pst/ui'
 import './index.css'
 
 type Item = ItemOrcamento & { id: string }
@@ -40,19 +26,22 @@ function App() {
     return [novoItem()]
   })
   const [cliente, setCliente] = useState('')
+  const [prazo, setPrazo] = useState(dados.prazos[0].nome) // começa no padrão; o atendente troca se o pedido for de gráfica
   const [telefone, setTelefone] = useState('')
   const [erro, setErro] = useState('')
-  const ids = { cliente: useId(), telefone: useId() }
+  const [editada, setEditada] = useState<string | null>(null)
+  const ids = { cliente: useId(), prazo: useId(), telefone: useId() }
 
   const mudar = (id: string, mudanca: Partial<Item>) => setItens((lista) => lista.map((i) => (i.id === id ? { ...i, ...mudanca } : i)))
 
   const { linhas, total, semPreco } = calcularOrcamento(dados, itens)
-  const mensagem = preencher(dados.modeloOrcamento, {
-    ...valoresAutomaticos(dados),
+  const gerada = preencher(dados.modeloOrcamento, {
+    ...valoresAutomaticos(dados, new Date(), prazoDe(dados, prazo)),
     cliente: cliente.trim(),
     itens: textoDosItens(linhas),
     total: reais(total),
   })
+  const mensagem = editada ?? gerada
   const falta = faltando(mensagem)
 
   if (!papeis.length) {
@@ -160,10 +149,20 @@ function App() {
 
       <Card className="mt-6 grid gap-4">
         <h2 className="font-semibold">Mensagem para o cliente</h2>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid gap-4 sm:grid-cols-3">
           <div className="grid gap-1.5">
             <Label htmlFor={ids.cliente}>Nome do cliente</Label>
             <Input id={ids.cliente} value={cliente} onChange={(e) => setCliente(e.target.value)} />
+          </div>
+          <div className="grid gap-1.5">
+            <Label htmlFor={ids.prazo}>Prazo</Label>
+            <Select id={ids.prazo} value={prazo} onChange={(e) => setPrazo(e.target.value)}>
+              {dados.prazos.map((p) => (
+                <option key={p.nome} value={p.nome}>
+                  {p.nome} ({textoPrazo(p)})
+                </option>
+              ))}
+            </Select>
           </div>
           <div className="grid gap-1.5">
             <Label htmlFor={ids.telefone}>WhatsApp do cliente (opcional)</Label>
@@ -171,7 +170,7 @@ function App() {
           </div>
         </div>
 
-        <p className="rounded-md border border-borda bg-fundo p-4 text-sm whitespace-pre-wrap">{mensagem}</p>
+        <MensagemEditavel gerada={gerada} editada={editada} aoEditar={setEditada} />
         {falta.length > 0 && (
           <p className="text-sm text-alerta">
             Falta preencher: {falta.join(', ')}.{' '}

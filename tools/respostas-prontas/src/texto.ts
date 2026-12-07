@@ -2,12 +2,13 @@
 
 export type Resposta = { id: string; titulo: string; texto: string }
 
-/** Campos que o atendente digita na hora. Os demais vêm dos Cadastros. */
-export const CAMPOS_DIGITADOS = ['cliente', 'valor'] as const
+/** Campos que o atendente preenche na hora (o prazo ele escolhe entre os dos Cadastros). Os demais vêm dos Cadastros. */
+export const CAMPOS_DIGITADOS = ['cliente', 'valor', 'prazo'] as const
 export type CampoDigitado = (typeof CAMPOS_DIGITADOS)[number]
 
-/** Quais campos digitados aparecem no texto, na ordem da lista. */
-export const camposUsados = (texto: string) => CAMPOS_DIGITADOS.filter((c) => texto.includes(`{${c}}`))
+/** Quais campos digitados aparecem no texto, na ordem da lista. {prazoDias} (respostas antigas) também pede o prazo. */
+export const camposUsados = (texto: string) =>
+  CAMPOS_DIGITADOS.filter((c) => texto.includes(`{${c}}`) || (c === 'prazo' && texto.includes('{prazoDias}')))
 
 export function respostasPadrao(): Resposta[] {
   return [

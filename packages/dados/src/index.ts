@@ -224,17 +224,28 @@ export function removerFolha(dados: Dados, nome: string): Dados {
 
 // --- Campos de mensagem que vêm dos Cadastros ({loja}, {prazo}…), usados por respostas e orçamentos ---
 
+/** Campos que o atendente preenche na hora de enviar (o prazo ele escolhe entre os dos Cadastros). */
+export const CAMPOS_NA_HORA = {
+  cliente: 'Nome do cliente. Você digita na hora de enviar.',
+  prazo: 'Prazo de produção: "hoje", uma data ou "de 3 a 5 dias úteis". Você escolhe na hora entre os prazos dos Cadastros.',
+} as const
+
+/** Campos que só existem na mensagem de orçamento: a ferramenta de orçamento monta. */
+export const CAMPOS_ORCAMENTO = {
+  itens: 'Lista dos itens, com quantidade e preço. Montada pela ferramenta de orçamento.',
+  total: 'Total do orçamento.',
+} as const
+
 export const CAMPOS_AUTOMATICOS = {
-  loja: 'nome da gráfica',
-  telefone: 'telefone da gráfica',
-  endereco: 'endereço',
-  horario: 'horário',
-  pix: 'chave Pix',
-  prazo: 'prazo de entrega ("hoje", data ou "de 3 a 5 dias úteis")',
-  prazoDias: 'prazo em dias úteis',
-  sangria: 'sangria (mm)',
-  margem: 'margem de segurança (mm)',
-  dpi: 'resolução mínima',
+  loja: 'Nome da gráfica.',
+  telefone: 'Telefone / WhatsApp da gráfica.',
+  endereco: 'Endereço da gráfica, numa linha.',
+  horario: 'Horário de atendimento.',
+  pix: 'Chave Pix da gráfica.',
+  prazo: 'Prazo padrão de produção: "hoje", uma data ou "de 3 a 5 dias úteis".',
+  sangria: 'Sangria pedida no arquivo, em mm.',
+  margem: 'Distância mínima do texto até o corte, em mm.',
+  dpi: 'Resolução mínima das imagens (DPI).',
 } as const
 
 /** Prazo pelo nome; nome que não existe mais (ou vazio) usa o padrão, o primeiro da lista. */
@@ -248,8 +259,23 @@ export function textoPrazo(p: Prazo, hoje = new Date()) {
   return p.de === 0 ? `até ${p.ate} dias úteis` : `de ${p.de} a ${p.ate} dias úteis`
 }
 
+/**
+ * Tags para o editor de texto (TextoComCampos): os campos da tela + os dos Cadastros com o valor de agora.
+ * O {prazo} dos Cadastros sai da lista quando a tela já o oferece como campo da hora.
+ */
+export function camposParaTags(dados: Dados, naHora: Record<string, string>) {
+  const valores: Record<string, string> = valoresAutomaticos(dados)
+  return [
+    ...Object.entries(naHora).map(([campo, descricao]) => ({ campo, descricao, naHora: true })),
+    ...Object.entries(CAMPOS_AUTOMATICOS)
+      .filter(([campo]) => !(campo in naHora))
+      .map(([campo, descricao]) => ({ campo, descricao, valor: valores[campo] })),
+  ]
+}
+
 /** Campos automáticos das mensagens. `prazo` muda por produto; sem ele, vale o prazo padrão. */
-export function valoresAutomaticos(dados: Dados, hoje = new Date(), prazo = dados.prazos[0]): Record<keyof typeof CAMPOS_AUTOMATICOS, string> {
+// prazoDias não aparece mais na lista de campos (o {prazo} já diz tudo), mas continua preenchido para textos antigos que o usam.
+export function valoresAutomaticos(dados: Dados, hoje = new Date(), prazo = dados.prazos[0]): Record<keyof typeof CAMPOS_AUTOMATICOS | 'prazoDias', string> {
   return {
     loja: dados.loja.nome,
     telefone: formatarTelefone(dados.loja.telefone),

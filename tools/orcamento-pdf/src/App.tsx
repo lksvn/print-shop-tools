@@ -1,21 +1,6 @@
 import { useId, useMemo, useState } from 'react'
-import { calcularOrcamento, carregarDados, reais, textoDosItens, valoresAutomaticos } from '@pst/dados'
-import {
-  Badge,
-  BotaoCopiar,
-  BotaoPix,
-  Card,
-  cn,
-  faltando,
-  Input,
-  InputTelefone,
-  Label,
-  Select,
-  linkWhatsapp,
-  montar,
-  preencher,
-  Topo,
-} from '@pst/ui'
+import { calcularOrcamento, carregarDados, reais, textoDosItens, prazoDe, textoPrazo, valoresAutomaticos } from '@pst/dados'
+import { Badge, BotaoCopiar, BotaoPix, Card, cn, faltando, Input, InputTelefone, Label, linkWhatsapp, MensagemEditavel, montar, preencher, Select, Topo } from '@pst/ui'
 import { avisosDaPagina, enquadrar, itensDoOrcamento, type MedidasPagina } from './analise'
 import { lerPdf } from './lerPdf'
 import './index.css'
@@ -34,9 +19,11 @@ function App() {
   const [papel, setPapel] = useState(papeis[0]?.nome ?? '')
   const [copias, setCopias] = useState(1)
   const [cliente, setCliente] = useState('')
+  const [prazo, setPrazo] = useState(dados.prazos[0].nome) // começa no padrão; o atendente troca se o pedido for de gráfica
   const [telefone, setTelefone] = useState('')
+  const [editada, setEditada] = useState<string | null>(null)
   const [erroCopia, setErroCopia] = useState('')
-  const ids = { arquivo: useId(), papel: useId(), copias: useId(), cliente: useId(), telefone: useId() }
+  const ids = { arquivo: useId(), papel: useId(), copias: useId(), cliente: useId(), prazo: useId(), telefone: useId() }
 
   async function abrir(f: File | undefined) {
     if (!f) return
@@ -69,12 +56,13 @@ function App() {
   )
   const foraDaTabela = analise.filter((a) => !a.enq.folha).length
   const comAviso = analise.filter((a) => a.avisos.length).length
-  const mensagem = preencher(dados.modeloOrcamento, {
-    ...valoresAutomaticos(dados),
+  const gerada = preencher(dados.modeloOrcamento, {
+    ...valoresAutomaticos(dados, new Date(), prazoDe(dados, prazo)),
     cliente: cliente.trim(),
     itens: textoDosItens(linhas),
     total: reais(total),
   })
+  const mensagem = editada ?? gerada
   const falta = faltando(mensagem)
 
   return (
@@ -232,17 +220,27 @@ function App() {
 
           <Card className="mt-6 grid gap-4">
             <h2 className="font-semibold">Mensagem para o cliente</h2>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid gap-4 sm:grid-cols-3">
               <div className="grid gap-1.5">
                 <Label htmlFor={ids.cliente}>Nome do cliente</Label>
                 <Input id={ids.cliente} value={cliente} onChange={(e) => setCliente(e.target.value)} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor={ids.prazo}>Prazo</Label>
+                <Select id={ids.prazo} value={prazo} onChange={(e) => setPrazo(e.target.value)}>
+                  {dados.prazos.map((p) => (
+                    <option key={p.nome} value={p.nome}>
+                      {p.nome} ({textoPrazo(p)})
+                    </option>
+                  ))}
+                </Select>
               </div>
               <div className="grid gap-1.5">
                 <Label htmlFor={ids.telefone}>WhatsApp do cliente (opcional)</Label>
                 <InputTelefone id={ids.telefone} valor={telefone} aoMudar={setTelefone} />
               </div>
             </div>
-            <p className="rounded-md border border-borda bg-fundo p-4 text-sm whitespace-pre-wrap">{mensagem}</p>
+            <MensagemEditavel gerada={gerada} editada={editada} aoEditar={setEditada} />
             {falta.length > 0 && (
               <p className="text-sm text-alerta">
                 Falta preencher: {falta.join(', ')}.{' '}

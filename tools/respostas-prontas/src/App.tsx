@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { carregarDados, valoresAutomaticos } from '@pst/dados'
-import { BotaoCopiar, Button, Card, cn, faltando, formatarMoeda, Input, InputMoeda, InputTelefone, Label, linkWhatsapp, montar, preencher, toast, Topo } from '@pst/ui'
+import { carregarDados, prazoDe, textoPrazo, valoresAutomaticos } from '@pst/dados'
+import { BotaoCopiar, Button, Card, cn, faltando, formatarMoeda, Input, InputMoeda, InputTelefone, Label, linkWhatsapp, montar, preencher, Select, toast, Topo } from '@pst/ui'
 import { carregar, exportarJson, importarJson, salvar } from '@pst/ui/storage'
 import { Editor } from './Editor'
 import { camposUsados, respostasPadrao, validarRespostas, type Resposta } from './texto'
@@ -26,7 +26,8 @@ function App() {
   const [erroArquivo, setErroArquivo] = useState('')
   const arquivo = useRef<HTMLInputElement>(null)
   const dados = useMemo(carregarDados, [])
-  const ids = { busca: useId(), cliente: useId(), valor: useId(), telefone: useId() }
+  const [prazo, setPrazo] = useState(dados.prazos[0].nome)
+  const ids = { busca: useId(), cliente: useId(), valor: useId(), prazo: useId(), telefone: useId() }
 
   useEffect(() => salvar(CHAVE, { respostas }), [respostas])
 
@@ -36,7 +37,7 @@ function App() {
 
   const texto = atual
     ? preencher(atual.texto, {
-        ...valoresAutomaticos(dados),
+        ...valoresAutomaticos(dados, new Date(), prazoDe(dados, prazo)),
         cliente: cliente.trim(),
         valor: valor === undefined ? '' : formatarMoeda(valor),
       })
@@ -189,6 +190,18 @@ function App() {
                       <div className="grid gap-1.5">
                         <Label htmlFor={ids.valor}>Valor (R$)</Label>
                         <InputMoeda id={ids.valor} valor={valor} aoMudar={setValor} />
+                      </div>
+                    )}
+                    {usados.includes('prazo') && (
+                      <div className="grid gap-1.5">
+                        <Label htmlFor={ids.prazo}>Prazo</Label>
+                        <Select id={ids.prazo} value={prazo} onChange={(e) => setPrazo(e.target.value)}>
+                          {dados.prazos.map((p) => (
+                            <option key={p.nome} value={p.nome}>
+                              {p.nome} ({textoPrazo(p)})
+                            </option>
+                          ))}
+                        </Select>
                       </div>
                     )}
                   </div>

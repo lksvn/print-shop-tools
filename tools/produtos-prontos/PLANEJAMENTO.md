@@ -13,7 +13,7 @@ v1 pronta (2026-11-25). Só orça as quantidades cadastradas até a pergunta 3.
 - [x] Cadastro de produtos: nome, tamanho final, papel e preço total por quantidade. Produto novo já vem como cartão 90×50 no milheiro (1000).
 - [x] Prazo do produto: um dos prazos dos Cadastros (ex.: "Gráfica", de 3 a 5 dias úteis). Vai na mensagem do orçamento. Produto com acabamento (ex.: cartão laminado) é outro produto, com o seu prazo.
 - [x] Ao lado de cada quantidade, o custo só das folhas (mesma conta do Aproveitamento de folha), como piso para o preço.
-- [x] Orçar: produto e quantidade → valor, valor por unidade, mensagem (modelo dos Cadastros), WhatsApp e Pix.
+- [x] Orçar: produto e quantidade → valor, valor por unidade, mensagem (modelo dos Cadastros), WhatsApp e Pix. A mensagem pode ser editada na hora (`MensagemEditavel` do `@pst/ui`): depois de editada, para de seguir os itens até "Refazer pelo modelo".
 - [x] Salvamento automático com aviso, exportar/importar, e trava se o dado salvo estiver estragado.
 
 ## Futuras features

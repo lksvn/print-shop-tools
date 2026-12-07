@@ -5,6 +5,8 @@ describe('campos digitados', () => {
   it('detecta os usados no texto', () => {
     expect(camposUsados('R$ {valor} para {cliente}')).toEqual(['cliente', 'valor'])
     expect(camposUsados('{loja}')).toEqual([])
+    expect(camposUsados('Fica pronto {prazo}, {cliente}')).toEqual(['cliente', 'prazo'])
+    expect(camposUsados('São {prazoDias} dias úteis')).toEqual(['prazo'])
   })
 })
 

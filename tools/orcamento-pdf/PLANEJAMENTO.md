@@ -25,7 +25,7 @@ Protótipo pronto (2026-11-22). Algumas regras são provisórias até a rodada 2
   - falta de sangria;
   - fonte não incorporada no PDF.
 - [ ] **Cor** (ficou para depois): só informativo (CMYK / RGB / cinza), sem alerta. As máquinas digitais convertem para CMYK sozinhas.
-- [x] **Mensagem** de orçamento com o modelo dos Cadastros, botão Copiar, Enviar pelo WhatsApp (wa.me) e Gerar Pix do total (abre o Pix numa modal, sem perder o PDF aberto).
+- [x] **Mensagem** de orçamento com o modelo dos Cadastros, botão Copiar, Enviar pelo WhatsApp (wa.me) e Gerar Pix do total (abre o Pix numa modal, sem perder o PDF aberto). A mensagem pode ser editada na hora (`MensagemEditavel` do `@pst/ui`): depois de editada, para de seguir os itens até "Refazer pelo modelo". Seletor de prazo (prazos dos Cadastros, começa no padrão) que muda o `{prazo}` da mensagem.
 - [x] **Tabela de preços**: lida dos Cadastros (`@pst/dados`). Aqui só aparece o link "editar nos Cadastros".
 
 ## Futuras features

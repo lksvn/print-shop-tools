@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { carregarDados, prazoDe, reais, valoresAutomaticos } from '@pst/dados'
-import { BotaoCopiar, BotaoPix, Button, Card, faltando, Input, InputTelefone, Label, linkWhatsapp, montar, preencher, Select, toast, Topo } from '@pst/ui'
+import { BotaoCopiar, BotaoPix, Button, Card, faltando, Input, InputTelefone, Label, linkWhatsapp, MensagemEditavel, montar, preencher, Select, toast, Topo } from '@pst/ui'
 import { exportarJson, importarJson, salvar } from '@pst/ui/storage'
 import { Editor } from './Editor'
 import { CHAVE, faixasComPreco, validarProdutos, type Produto } from './produtos'
@@ -26,6 +26,7 @@ function Orcar({ produtos }: { produtos: Produto[] }) {
   const [cliente, setCliente] = useState('')
   const [telefone, setTelefone] = useState('')
   const [erro, setErro] = useState('')
+  const [editada, setEditada] = useState<string | null>(null)
   const ids = { produto: useId(), qtd: useId(), cliente: useId(), telefone: useId() }
 
   if (comPreco.length === 0) return <p className="text-sm text-texto-2">Cadastre um produto com preço abaixo para orçar.</p>
@@ -33,12 +34,13 @@ function Orcar({ produtos }: { produtos: Produto[] }) {
   const produto = comPreco.find((p) => p.id === id) ?? comPreco[0]
   const faixas = faixasComPreco(produto)
   const faixa = faixas.find((f) => String(f.quantidade) === qtd) ?? faixas[0]
-  const mensagem = preencher(dados.modeloOrcamento, {
+  const gerada = preencher(dados.modeloOrcamento, {
     ...valoresAutomaticos(dados, new Date(), prazoDe(dados, produto.prazo)),
     cliente: cliente.trim(),
     itens: `• ${faixa.quantidade} × ${produto.nome} (${produto.papel}): ${reais(faixa.preco)}`,
     total: reais(faixa.preco),
   })
+  const mensagem = editada ?? gerada
   const falta = faltando(mensagem)
 
   return (
@@ -79,7 +81,7 @@ function Orcar({ produtos }: { produtos: Produto[] }) {
           <InputTelefone id={ids.telefone} valor={telefone} aoMudar={setTelefone} />
         </div>
       </div>
-      <p className="rounded-md border border-borda bg-fundo p-4 text-sm whitespace-pre-wrap">{mensagem}</p>
+      <MensagemEditavel gerada={gerada} editada={editada} aoEditar={setEditada} />
       {falta.length > 0 && (
         <p className="text-sm text-alerta">
           Falta preencher: {falta.join(', ')}.{' '}

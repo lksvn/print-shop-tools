@@ -14,7 +14,7 @@ v1 pronta (2026-11-17).
 - [x] Escolher a folha e a quantidade (de folhas ou de cópias).
 - [x] Mostrar o preço unitário e o total.
 - [x] Vários itens no mesmo orçamento (ex.: 50 A4 em couchê + 10 A3 adesivo).
-- [x] Mensagem com o modelo de orçamento dos Cadastros, mais os botões **Copiar** e **Enviar pelo WhatsApp**.
+- [x] Mensagem com o modelo de orçamento dos Cadastros, mais os botões **Copiar** e **Enviar pelo WhatsApp**. A mensagem pode ser editada na hora (`MensagemEditavel` do `@pst/ui`): depois de editada, para de seguir os itens até "Refazer pelo modelo". Seletor de prazo (prazos dos Cadastros, começa no padrão) que muda o `{prazo}` da mensagem.
 - [x] Botão "Gerar Pix" com o total, que abre a ferramenta Pix numa modal (o orçamento continua na tela).
 
 ## Futuras features

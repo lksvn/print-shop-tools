@@ -1,7 +1,7 @@
 // Componentes visuais genéricos (estilo shadcn/ui, escritos à mão). Nada de regra de negócio aqui.
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
-import { Component, StrictMode, useEffect, useId, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
+import { Component, StrictMode, useEffect, useId, useLayoutEffect, useRef, useState, useSyncExternalStore, type ComponentProps, type ReactNode } from 'react'
 import { createRoot } from 'react-dom/client'
 import * as Popover from '@radix-ui/react-popover'
 import { Command } from 'cmdk'
@@ -415,11 +415,21 @@ function Toasts() {
 }
 
 /** Desenha a ferramenta no #root, com limite de erro (um erro mostra aviso em vez de tela branca) e área de toasts. */
+/** Link com #secao: o navegador tenta rolar antes de a página existir, então rola de novo depois que o React montou. */
+function IrParaAncora() {
+  useEffect(() => {
+    const id = decodeURIComponent(location.hash.slice(1))
+    if (id) document.getElementById(id)?.scrollIntoView()
+  }, [])
+  return null
+}
+
 export function montar(app: ReactNode) {
   createRoot(document.getElementById('root')!).render(
     <StrictMode>
       <LimiteDeErro>{app}</LimiteDeErro>
       <Toasts />
+      <IrParaAncora />
     </StrictMode>,
   )
 }
@@ -541,5 +551,121 @@ export function BotaoPix({ valor }: { valor: number }) {
         />
       </Modal>
     </>
+  )
+}
+
+/**
+ * Mensagem gerada pelo modelo, que o atendente pode ajustar antes de enviar.
+ * Editada, ela para de seguir a gerada (para não apagar o que foi escrito) até "Refazer pelo modelo".
+ * Uso: const [editada, setEditada] = useState<string | null>(null); const mensagem = editada ?? gerada
+ */
+export function MensagemEditavel({ gerada, editada, aoEditar }: { gerada: string; editada: string | null; aoEditar: (texto: string | null) => void }) {
+  const ajuda = useId()
+  return (
+    <div className="grid gap-1.5">
+      <Textarea
+        aria-label="Mensagem para o cliente"
+        aria-describedby={ajuda}
+        rows={8}
+        className="field-sizing-content min-h-40 text-sm"
+        value={editada ?? gerada}
+        onChange={(e) => aoEditar(e.target.value === gerada ? null : e.target.value)}
+      />
+      <p id={ajuda} className="flex flex-wrap items-center gap-x-2 text-xs text-texto-3">
+        {editada !== null ? (
+          <>
+            Editada: não muda mais com os itens, o cliente e o total.
+            <button type="button" className="cursor-pointer text-tinta underline" onClick={() => aoEditar(null)}>
+              Refazer pelo modelo
+            </button>
+          </>
+        ) : (
+          <span>
+            Pode ajustar o texto antes de enviar. Para mudar todos os orçamentos, edite o{' '}
+            <a href="../cadastros/#mensagem" className="text-tinta underline">
+              modelo nos Cadastros
+            </a>
+            .
+          </span>
+        )}
+      </p>
+    </div>
+  )
+}
+
+/** Campo que pode ser inserido num texto: {cliente}, {prazo}… naHora = preenchido na hora de enviar (sem valor fixo). */
+export type CampoDeTexto = { campo: string; descricao: string; valor?: string; naHora?: boolean }
+
+/**
+ * Tag que insere o campo; ao passar o mouse ou focar pelo teclado, mostra o que ele vira no texto.
+ * O tooltip fica preso ao canto da lista de tags (não à tag): assim nunca passa da borda da tela.
+ */
+function TagDeCampo({ c, aoInserir }: { c: CampoDeTexto; aoInserir: () => void }) {
+  const id = useId()
+  return (
+    <span className="group">
+      <button
+        type="button"
+        aria-describedby={id}
+        onClick={aoInserir}
+        className={cn('cursor-pointer rounded border px-2 py-0.5 font-mono text-xs hover:bg-suave', c.naHora ? 'border-tinta text-tinta' : 'border-borda text-texto-2')}
+      >
+        {`{${c.campo}}`}
+      </button>
+      <span
+        id={id}
+        role="tooltip"
+        className="pointer-events-none absolute bottom-full left-0 z-10 mb-1.5 hidden w-max max-w-full rounded-md border border-borda bg-fundo px-2.5 py-1.5 text-xs text-texto shadow-md group-hover:block group-has-[:focus-visible]:block"
+      >
+        {c.descricao}
+        {!c.naHora && <span className="mt-0.5 block text-texto-3">{c.valor ? `Agora: ${c.valor}` : 'Ainda vazio nos Cadastros.'}</span>}
+      </span>
+    </span>
+  )
+}
+
+/** Caixa de texto com tags que inserem {campos} onde está o cursor. O mesmo jeito em todo texto com campos. */
+export function TextoComCampos({
+  id,
+  valor,
+  aoMudar,
+  campos,
+  rows = 10,
+  className,
+}: { id: string; valor: string; aoMudar: (texto: string) => void; campos: CampoDeTexto[]; rows?: number; className?: string }) {
+  const area = useRef<HTMLTextAreaElement>(null)
+  const cursor = useRef<number | null>(null)
+
+  function inserir(campo: string) {
+    const el = area.current
+    const marca = `{${campo}}`
+    const [ini, fim] = el ? [el.selectionStart, el.selectionEnd] : [valor.length, valor.length]
+    cursor.current = ini + marca.length
+    aoMudar(valor.slice(0, ini) + marca + valor.slice(fim))
+  }
+
+  // Depois que o texto novo está na tela, volta o foco e põe o cursor logo após o campo inserido.
+  useLayoutEffect(() => {
+    if (cursor.current === null || !area.current) return
+    area.current.focus()
+    area.current.setSelectionRange(cursor.current, cursor.current)
+    cursor.current = null
+  }, [valor])
+
+  return (
+    <div className="grid gap-3">
+      <Textarea id={id} ref={area} rows={rows} className={className} value={valor} onChange={(e) => aoMudar(e.target.value)} />
+      <div>
+        <p className="text-sm font-medium text-texto-2">Inserir campo</p>
+        <div className="relative mt-1.5 flex flex-wrap gap-1.5">
+          {campos.map((c) => (
+            <TagDeCampo key={c.campo} c={c} aoInserir={() => inserir(c.campo)} />
+          ))}
+        </div>
+        {campos.some((c) => c.naHora) && (
+          <p className="mt-1.5 text-xs text-texto-3">Em destaque: preenchidos na hora. Os outros vêm dos Cadastros.</p>
+        )}
+      </div>
+    </div>
   )
 }

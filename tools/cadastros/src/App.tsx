@@ -1,6 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react'
-import { carregarDados, DADOS_PADRAO, salvarDados, validarDados, type Dados, type TipoChavePix } from '@pst/dados'
-import { Button, Card, formatarCnpj, formatarCpf, Input, InputTelefone, Label, montar, Select, soDigitos, Textarea, toast, Topo } from '@pst/ui'
+import { CAMPOS_NA_HORA, CAMPOS_ORCAMENTO, camposParaTags, carregarDados, DADOS_PADRAO, salvarDados, validarDados, type Dados, type TipoChavePix } from '@pst/dados'
+import { Button, Card, formatarCnpj, formatarCpf, Input, InputTelefone, Label, montar, Select, soDigitos, TextoComCampos, toast, Topo } from '@pst/ui'
 import { exportarJson, importarJson } from '@pst/ui/storage'
 import { Endereco } from './Endereco'
 import { Prazos } from './Prazos'
@@ -274,16 +274,15 @@ function App() {
 
         <Secao id="mensagem" titulo="Mensagem de orçamento" descricao="Modelo usado pelas ferramentas de orçamento.">
           <Label htmlFor={idMensagem}>Modelo</Label>
-          <Textarea
-            id={idMensagem}
-            rows={8}
-            className="mt-1.5 font-mono"
-            value={dados.modeloOrcamento}
-            onChange={(e) => editar((d) => ({ ...d, modeloOrcamento: e.target.value }))}
-          />
-          <p className="mt-1.5 text-xs text-texto-3">
-            Campos: {'{cliente}'} {'{itens}'} {'{total}'} {'{prazo}'} {'{loja}'}
-          </p>
+          <div className="mt-1.5">
+            <TextoComCampos
+              id={idMensagem}
+              rows={8}
+              valor={dados.modeloOrcamento}
+              aoMudar={(texto) => editar((d) => ({ ...d, modeloOrcamento: texto }))}
+              campos={camposParaTags(dados, { cliente: CAMPOS_NA_HORA.cliente, ...CAMPOS_ORCAMENTO, prazo: CAMPOS_NA_HORA.prazo })}
+            />
+          </div>
         </Secao>
 
         <div>
