@@ -6,7 +6,9 @@ import type { Resposta } from './texto'
 const NA_HORA = {
   cliente: CAMPOS_NA_HORA.cliente,
   valor: 'Valor do pedido, só o número. Você digita na hora de enviar.',
+  entrega: 'Data em que o cliente quer o pedido. Você escolhe na hora.',
   prazo: CAMPOS_NA_HORA.prazo,
+  aprovarAte: 'Último dia útil para aprovar a arte e entregar na data pedida, com o prazo escolhido. Calculado na hora.',
 }
 
 type Props = {

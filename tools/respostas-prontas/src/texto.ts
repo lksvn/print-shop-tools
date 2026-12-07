@@ -3,12 +3,17 @@
 export type Resposta = { id: string; titulo: string; texto: string }
 
 /** Campos que o atendente preenche na hora (o prazo ele escolhe entre os dos Cadastros). Os demais vêm dos Cadastros. */
-export const CAMPOS_DIGITADOS = ['cliente', 'valor', 'prazo'] as const
+export const CAMPOS_DIGITADOS = ['cliente', 'valor', 'entrega', 'prazo'] as const
 export type CampoDigitado = (typeof CAMPOS_DIGITADOS)[number]
 
-/** Quais campos digitados aparecem no texto, na ordem da lista. {prazoDias} (respostas antigas) também pede o prazo. */
+/** Campos calculados e os campos da hora de que dependem: {aprovarAte} = entrega menos o prazo. */
+const DEPENDE: Record<string, string[]> = { prazoDias: ['prazo'], aprovarAte: ['entrega', 'prazo'] }
+
+/** Quais campos da hora o texto pede, na ordem da lista (contando os que os calculados usam). */
 export const camposUsados = (texto: string) =>
-  CAMPOS_DIGITADOS.filter((c) => texto.includes(`{${c}}`) || (c === 'prazo' && texto.includes('{prazoDias}')))
+  CAMPOS_DIGITADOS.filter(
+    (c) => texto.includes(`{${c}}`) || Object.entries(DEPENDE).some(([calc, usa]) => usa.includes(c) && texto.includes(`{${calc}}`)),
+  )
 
 export function respostasPadrao(): Resposta[] {
   return [
@@ -21,6 +26,10 @@ export function respostasPadrao(): Resposta[] {
     {
       titulo: 'Prazo de entrega',
       texto: 'O prazo de produção é {prazo}, contando da aprovação da arte.',
+    },
+    {
+      titulo: 'Entrega em data marcada',
+      texto: 'Para ficar pronto {entrega}, preciso da arte aprovada até {aprovarAte}.',
     },
     { titulo: 'Pagamento por Pix', texto: 'O valor ficou em R$ {valor}.\nChave Pix: {pix}\n\nDepois é só mandar o comprovante por aqui.' },
     { titulo: 'Endereço e horário', texto: 'Estamos em {endereco}.\nHorário de atendimento: {horario}.' },

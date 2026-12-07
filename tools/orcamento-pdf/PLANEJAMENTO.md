@@ -63,6 +63,40 @@ Protótipo pronto (2026-11-22). Algumas regras são provisórias até a rodada 2
 | 5 | Sulfite 75g P/B: se o arquivo for colorido e o cliente escolher esse papel, sai em preto e branco? A ferramenta deve avisar? | |
 | 6 | Pantone (cor especial) já apareceu? Como vocês tratam? | |
 
+## Teste com um pedido real (2026-12-07)
+
+**Contexto (do usuário):** é um cliente "1 em 1000", que manda tudo bem especificado. A maioria manda as coisas "de qualquer jeito". Por isso, os itens abaixo ficam como **prioridade baixa**: não vale moldar a ferramenta para o pedido raro. Prioridade fica com o que ajuda o cliente comum (arquivo sem sangria, Word/PPT, imagem pequena, medida errada) e com o que serve a qualquer pedido (ex.: "aprovar até quando").
+
+Pedido de papelaria de casamento: 7 PDFs (8 tipos de peça), 8 facas em SVG e uma planilha com material, gramatura, acabamento, medida final e quantidade de cada peça. Os arquivos ficam só no computador do desenvolvedor, fora do git (`.git/info/exclude`). Servem de teste de estresse: ao mexer na leitura de PDF, rodar de novo e comparar com a lista abaixo.
+
+O que a ferramenta acertou:
+- Sem imagens de baixa resolução (as artes são vetoriais).
+- A placa de boas-vindas foi apontada como "maior que todas as folhas: orçar à parte".
+
+O que errou ou não cobre:
+1. **Marcas de corte**: as páginas têm 12 mm a mais de cada lado (3 mm de sangria + marcas de corte + uma linha de texto com o nome da peça). O PDF não informa o corte (sem TrimBox). Por isso:
+   - o porta-copos de 10×10 cm foi enquadrado em A5, mas a peça cabe em A6;
+   - todas as páginas acusaram "texto com 6,2 pt" e "texto a 4 mm do corte". Esse texto é a legenda fora da área de corte, então os avisos são falsos.
+2. **Vários arquivos de uma vez**: o pedido vem numa pasta, e a ferramenta lê um PDF por vez.
+3. **Peças diferentes no mesmo PDF**: QR da gravata e do sapatinho num arquivo, mesas 1 a 15 e mesa dos noivos em 32 páginas (frente e verso). O orçamento conta páginas × cópias, e não "15 de cada".
+4. **Papel e acabamento por peça**: couchê 300 g e 350 g, offset 120 g, vinil, PVC 5 mm; laminação, recorte especial (faca), furo, vinco, meio corte. Hoje o papel é um só para o PDF inteiro, e acabamento não existe.
+5. **Medida divergente**: o arquivo da placa tem 60×90 cm, e a mensagem pede 80×120 cm "a confirmar". Vale um aviso quando o nome do arquivo ou o pedido não bate com a página.
+
+Ideias que saíram do teste:
+- Ler a medida final do nome do arquivo ("110x265 mm") ou digitar a medida final, e medir/avisar só dentro dela.
+- Conta ao contrário do prazo: "para entregar no sábado, 12/12, aprovar até…" (a cliente perguntou isso).
+- Responder "RGB" com a resposta 3: as máquinas convertem sozinhas.
+
+## Perguntas para o especialista (rodada 3, do pedido real)
+
+| # | Pergunta | Resposta |
+|---|---|---|
+| 1 | Cliente que manda pasta com vários PDFs e planilha: vocês orçam peça por peça na planilha, ou pelo arquivo? | |
+| 2 | Couchê 300 g e 350 g, offset 120 g, vinil e PVC: vocês têm? Qual o preço (por folha, por m²)? | |
+| 3 | Laminação, recorte com faca, furo, vinco, meio corte: preço por peça, por folha ou por serviço? Quanto aumentam o prazo? | |
+| 4 | Placa de PVC 80×120 cm: vocês fazem ou terceirizam? Preço por m²? | |
+| 5 | Faca em SVG: dá para usar direto na máquina de recorte? | |
+
 ## Decisões
 
 | Data | Decisão | Motivo |

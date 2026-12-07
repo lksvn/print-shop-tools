@@ -7,6 +7,7 @@ describe('campos digitados', () => {
     expect(camposUsados('{loja}')).toEqual([])
     expect(camposUsados('Fica pronto {prazo}, {cliente}')).toEqual(['cliente', 'prazo'])
     expect(camposUsados('São {prazoDias} dias úteis')).toEqual(['prazo'])
+    expect(camposUsados('Aprovar até {aprovarAte}')).toEqual(['entrega', 'prazo'])
   })
 })
 

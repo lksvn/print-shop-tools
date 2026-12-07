@@ -559,34 +559,41 @@ export function BotaoPix({ valor }: { valor: number }) {
  * Editada, ela para de seguir a gerada (para não apagar o que foi escrito) até "Refazer pelo modelo".
  * Uso: const [editada, setEditada] = useState<string | null>(null); const mensagem = editada ?? gerada
  */
-export function MensagemEditavel({ gerada, editada, aoEditar }: { gerada: string; editada: string | null; aoEditar: (texto: string | null) => void }) {
-  const ajuda = useId()
+export function MensagemEditavel({
+  gerada,
+  editada,
+  aoEditar,
+  ajuda = (
+    <>
+      Para mudar todos os orçamentos, edite o{' '}
+      <a href="../cadastros/#mensagem" className="text-tinta underline">
+        modelo nos Cadastros
+      </a>
+      .
+    </>
+  ),
+}: { gerada: string; editada: string | null; aoEditar: (texto: string | null) => void; ajuda?: ReactNode }) {
+  const idAjuda = useId()
   return (
     <div className="grid gap-1.5">
       <Textarea
         aria-label="Mensagem para o cliente"
-        aria-describedby={ajuda}
+        aria-describedby={idAjuda}
         rows={8}
         className="field-sizing-content min-h-40 text-sm"
         value={editada ?? gerada}
         onChange={(e) => aoEditar(e.target.value === gerada ? null : e.target.value)}
       />
-      <p id={ajuda} className="flex flex-wrap items-center gap-x-2 text-xs text-texto-3">
+      <p id={idAjuda} className="flex flex-wrap items-center gap-x-2 text-xs text-texto-3">
         {editada !== null ? (
           <>
-            Editada: não muda mais com os itens, o cliente e o total.
+            Editada: não muda mais quando você troca os campos acima.
             <button type="button" className="cursor-pointer text-tinta underline" onClick={() => aoEditar(null)}>
               Refazer pelo modelo
             </button>
           </>
         ) : (
-          <span>
-            Pode ajustar o texto antes de enviar. Para mudar todos os orçamentos, edite o{' '}
-            <a href="../cadastros/#mensagem" className="text-tinta underline">
-              modelo nos Cadastros
-            </a>
-            .
-          </span>
+          <span>Pode ajustar o texto antes de enviar. {ajuda}</span>
         )}
       </p>
     </div>

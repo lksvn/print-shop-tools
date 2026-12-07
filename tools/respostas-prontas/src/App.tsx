@@ -1,9 +1,9 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { carregarDados, prazoDe, textoPrazo, valoresAutomaticos } from '@pst/dados'
-import { BotaoCopiar, Button, Card, cn, faltando, formatarMoeda, Input, InputMoeda, InputTelefone, Label, linkWhatsapp, montar, preencher, Select, toast, Topo } from '@pst/ui'
+import { aprovarAte, carregarDados, prazoDe, textoPrazo, valoresAutomaticos } from '@pst/dados'
+import { BotaoCopiar, Button, Card, cn, faltando, formatarData, formatarMoeda, Input, InputMoeda, InputTelefone, Label, linkWhatsapp, MensagemEditavel, montar, preencher, Select, toast, Topo } from '@pst/ui'
 import { carregar, exportarJson, importarJson, salvar } from '@pst/ui/storage'
 import { Editor } from './Editor'
-import { camposUsados, respostasPadrao, validarRespostas, type Resposta } from './texto'
+import { CAMPOS_DIGITADOS, camposUsados, respostasPadrao, validarRespostas, type Resposta } from './texto'
 import './index.css'
 
 const CHAVE = 'pst:respostas-prontas:v1'
@@ -27,7 +27,9 @@ function App() {
   const arquivo = useRef<HTMLInputElement>(null)
   const dados = useMemo(carregarDados, [])
   const [prazo, setPrazo] = useState(dados.prazos[0].nome)
-  const ids = { busca: useId(), cliente: useId(), valor: useId(), prazo: useId(), telefone: useId() }
+  const [entrega, setEntrega] = useState('') // AAAA-MM-DD do campo de data
+  const [editada, setEditada] = useState<string | null>(null)
+  const ids = { busca: useId(), cliente: useId(), valor: useId(), entrega: useId(), prazo: useId(), telefone: useId() }
 
   useEffect(() => salvar(CHAVE, { respostas }), [respostas])
 
@@ -35,18 +37,26 @@ function App() {
   const lista = termo ? respostas.filter((r) => semAcento(`${r.titulo} ${r.texto}`).includes(termo)) : respostas
   const atual = respostas.find((r) => r.id === selecionada)
 
-  const texto = atual
+  const dataEntrega = entrega ? new Date(`${entrega}T12:00`) : undefined
+  const ultimoDia = dataEntrega && aprovarAte(dataEntrega, prazoDe(dados, prazo))
+  const hoje = new Date()
+  const semTempo = ultimoDia !== undefined && ultimoDia < new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate())
+  const gerada = atual
     ? preencher(atual.texto, {
-        ...valoresAutomaticos(dados, new Date(), prazoDe(dados, prazo)),
+        ...valoresAutomaticos(dados, hoje, prazoDe(dados, prazo)),
         cliente: cliente.trim(),
         valor: valor === undefined ? '' : formatarMoeda(valor),
+        entrega: dataEntrega ? formatarData(dataEntrega) : '',
+        aprovarAte: ultimoDia ? formatarData(ultimoDia) : '',
       })
     : ''
+  const texto = editada ?? gerada
   const falta = faltando(texto)
   const usados = atual ? camposUsados(atual.texto) : []
 
   function escolher(id: string) {
     setSelecionada(id)
+    setEditada(null)
     setEditando(false)
     setErro('')
   }
@@ -192,6 +202,12 @@ function App() {
                         <InputMoeda id={ids.valor} valor={valor} aoMudar={setValor} />
                       </div>
                     )}
+                    {usados.includes('entrega') && (
+                      <div className="grid gap-1.5">
+                        <Label htmlFor={ids.entrega}>Entregar em</Label>
+                        <Input id={ids.entrega} type="date" value={entrega} onChange={(e) => setEntrega(e.target.value)} />
+                      </div>
+                    )}
                     {usados.includes('prazo') && (
                       <div className="grid gap-1.5">
                         <Label htmlFor={ids.prazo}>Prazo</Label>
@@ -207,12 +223,18 @@ function App() {
                   </div>
                 )}
 
-                <p className="rounded-md border border-borda bg-fundo p-4 text-sm whitespace-pre-wrap">{texto}</p>
+                {semTempo && (
+                  <p role="alert" className="text-sm text-alerta">
+                    Com o prazo "{prazo}" não dá tempo: a arte precisaria ter sido aprovada até {formatarData(ultimoDia)}. Escolha um prazo menor ou
+                    combine outra data.
+                  </p>
+                )}
+                <MensagemEditavel gerada={gerada} editada={editada} aoEditar={setEditada} ajuda='Para mudar sempre, use "Editar".' />
 
                 {falta.length > 0 && (
                   <p className="text-sm text-alerta">
                     Falta preencher: {falta.join(', ')}.{' '}
-                    {falta.some((f) => f !== '{cliente}' && f !== '{valor}') && (
+                    {falta.some((f) => !(CAMPOS_DIGITADOS as readonly string[]).includes(f.slice(1, -1)) && f !== '{aprovarAte}') && (
                       <a href="../cadastros/" className="underline">
                         Completar nos Cadastros
                       </a>

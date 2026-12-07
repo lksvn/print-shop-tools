@@ -31,7 +31,7 @@ v1 pronta (2026-11-17). As outras ferramentas leem os dados que ela edita.
 | 1 | Os preços mudam com a quantidade (ex.: de 1 a 99 folhas um valor, de 100 em diante outro)? | |
 | 2 | Frente e verso muda o preço? É o dobro ou tem valor próprio? | |
 | 3 | O prazo depende do produto? | 2026-12-07: sim. Impressão digital sai no dia (a máquina faz 110 por minuto, a quantidade quase não pesa). Cartão só no milheiro, de 3 a 5 dias úteis, "como qualquer coisa de gráfica". Acabamento demora mais. |
-| 4 | Pedido "no dia" feito no fim da tarde passa para o dia seguinte? | |
+| 4 | Pedido "no dia" feito no fim da tarde passa para o dia seguinte? E a aprovação: até que horas, e vale aprovar no sábado? (hoje o "aprovar até" das Respostas prontas conta só dias úteis, sem horário) | |
 | 5 | Na mensagem, prefere o intervalo ("de 3 a 5 dias úteis") ou uma data ("até sexta, 12/12")? | |
 | 6 | Quanto cada acabamento (laminação, recorte, verniz) aumenta o prazo? | |
 

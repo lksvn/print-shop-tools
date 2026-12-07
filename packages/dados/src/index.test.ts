@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcularOrcamento, DADOS_PADRAO, textoDosItens, ENDERECO_VAZIO, prazoDe, textoPrazo, valoresAutomaticos, formatarEndereco, removerFolha, renomearFolha, validarDados } from './index'
+import { aprovarAte, calcularOrcamento, DADOS_PADRAO, textoDosItens, ENDERECO_VAZIO, prazoDe, textoPrazo, valoresAutomaticos, formatarEndereco, removerFolha, renomearFolha, validarDados } from './index'
 
 describe('validarDados', () => {
   it('aceita os dados padrão', () => {
@@ -62,6 +62,18 @@ describe('pix', () => {
   })
   it('rejeita tipo desconhecido', () => {
     expect(() => validarDados({ ...DADOS_PADRAO, pix: { ...DADOS_PADRAO.pix, tipo: 'pis' } })).toThrow('pix.tipo')
+  })
+})
+
+describe('aprovarAte', () => {
+  const sabado = new Date(2026, 11, 12) // sábado, 12/12/2026
+  it('entrega no sábado: gráfica (até 5 dias úteis) aprova na sexta anterior; no dia, na sexta véspera', () => {
+    expect(aprovarAte(sabado, { nome: 'g', de: 3, ate: 5 }).toDateString()).toBe(new Date(2026, 11, 4).toDateString())
+    expect(aprovarAte(sabado, { nome: 'd', de: 0, ate: 0 }).toDateString()).toBe(new Date(2026, 11, 11).toDateString())
+  })
+  it('entrega em dia útil: no dia aprova no próprio dia; 2 dias úteis pula o fim de semana', () => {
+    expect(aprovarAte(new Date(2026, 11, 9), { nome: 'd', de: 0, ate: 0 }).toDateString()).toBe(new Date(2026, 11, 9).toDateString())
+    expect(aprovarAte(new Date(2026, 11, 8), { nome: 'x', de: 2, ate: 2 }).toDateString()).toBe(new Date(2026, 11, 4).toDateString())
   })
 })
 

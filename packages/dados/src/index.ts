@@ -273,6 +273,21 @@ export function camposParaTags(dados: Dados, naHora: Record<string, string>) {
   ]
 }
 
+const meioDia = (d: Date) => new Date(d.getFullYear(), d.getMonth(), d.getDate(), 12)
+const diaUtil = (d: Date) => d.getDay() !== 0 && d.getDay() !== 6
+
+/**
+ * Último dia útil para aprovar a arte e ainda entregar em `entrega` com este prazo. Usa o "até" do prazo, o pior caso.
+ * Responde "dá para entregar no sábado? até quando preciso aprovar?".
+ */
+// shortcut: aprovação só em dia útil e sem horário limite; ajustar quando o especialista responder (Cadastros, pergunta 4).
+export function aprovarAte(entrega: Date, p: Prazo): Date {
+  const limite = meioDia(entrega)
+  const d = meioDia(entrega)
+  while (!diaUtil(d) || somarDiasUteis(d, p.ate) > limite) d.setDate(d.getDate() - 1)
+  return d
+}
+
 /** Campos automáticos das mensagens. `prazo` muda por produto; sem ele, vale o prazo padrão. */
 // prazoDias não aparece mais na lista de campos (o {prazo} já diz tudo), mas continua preenchido para textos antigos que o usam.
 export function valoresAutomaticos(dados: Dados, hoje = new Date(), prazo = dados.prazos[0]): Record<keyof typeof CAMPOS_AUTOMATICOS | 'prazoDias', string> {
