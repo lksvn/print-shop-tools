@@ -184,7 +184,7 @@ const novoRascunho = (): Rascunho => ({
   telefone: '',
   descricao: '',
   pagamentos: [],
-  prazo: dataLocal(somarDiasUteis(new Date(), carregarDados().loja.prazoDiasUteis)),
+  prazo: dataLocal(somarDiasUteis(new Date(), carregarDados().prazos[0].ate)),
 })
 
 function App() {

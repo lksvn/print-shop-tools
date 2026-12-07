@@ -18,8 +18,25 @@ export function rodape(dados: Dados, hoje: Date) {
     telefone && `WhatsApp ${formatarTelefone(telefone)}`,
     formatarEndereco(endereco),
     horario,
-    `Preços válidos em ${hoje.toLocaleDateString('pt-BR')}. Valores por folha impressa.`,
+    `Preços válidos em ${hoje.toLocaleDateString('pt-BR')}.`,
   ].filter(Boolean) as string[]
+}
+
+/** Quebra o texto em linhas que cabem na largura; as quebras de linha digitadas são mantidas. */
+export function quebrarLinhas(texto: string, cabe: (linha: string) => boolean) {
+  const linhas: string[] = []
+  for (const paragrafo of texto.trim().split('\n')) {
+    let atual = ''
+    for (const palavra of paragrafo.split(/\s+/).filter(Boolean)) {
+      const tentativa = atual ? `${atual} ${palavra}` : palavra
+      if (atual && !cabe(tentativa)) {
+        linhas.push(atual)
+        atual = palavra
+      } else atual = tentativa
+    }
+    linhas.push(atual)
+  }
+  return texto.trim() ? linhas : []
 }
 
 // Cores fixas e claras: a imagem vai para o cliente e para a impressora, independente do tema da tela.
@@ -27,20 +44,26 @@ const COR = { fundo: '#ffffff', texto: '#1c1c1c', suave: '#666666', faixa: '#f2f
 const LARGURA = 1080 // bom para o WhatsApp (não é reduzida) e para uma folha A4 impressa
 const MARGEM = 56
 const LINHA = 64
+const FONTE_OBS = '26px sans-serif'
+const ALTURA_OBS = 38
 
 /** Desenha a tabela num canvas e devolve um PNG em data URL. */
-export function desenharImagem(dados: Dados, tabela: Tabela, hoje: Date) {
+export function desenharImagem(dados: Dados, tabela: Tabela, hoje: Date, observacoes = '') {
   const n = tabela.folhas.length
   const colPreco = Math.min(135, (LARGURA - 2 * MARGEM - 340) / n) // papel com nome longo precisa de espaço
   const colPapel = LARGURA - 2 * MARGEM - colPreco * n
   const linhasRodape = rodape(dados, hoje)
   const topoTabela = 190
-  const altura = topoTabela + LINHA * (tabela.linhas.length + 1) + 48 + linhasRodape.length * 36 + MARGEM
 
   const canvas = document.createElement('canvas')
   canvas.width = LARGURA
-  canvas.height = altura
   const ctx = canvas.getContext('2d')!
+  // Mede as observações antes de saber a altura (mudar a altura do canvas limpa a fonte, então ela é definida de novo abaixo).
+  ctx.font = FONTE_OBS
+  const linhasObs = quebrarLinhas(observacoes, (l) => ctx.measureText(l).width <= LARGURA - 2 * MARGEM)
+  const blocoObs = linhasObs.length ? 40 + linhasObs.length * ALTURA_OBS : 0
+  const altura = topoTabela + LINHA * (tabela.linhas.length + 1) + blocoObs + 48 + linhasRodape.length * 36 + MARGEM
+  canvas.height = altura
   ctx.fillStyle = COR.fundo
   ctx.fillRect(0, 0, LARGURA, altura)
   ctx.textBaseline = 'middle'
@@ -50,7 +73,7 @@ export function desenharImagem(dados: Dados, tabela: Tabela, hoje: Date) {
   ctx.fillText(dados.loja.nome || 'Tabela de preços', MARGEM, 90, LARGURA - 2 * MARGEM)
   ctx.fillStyle = COR.suave
   ctx.font = '28px sans-serif'
-  ctx.fillText(dados.loja.nome ? 'Tabela de preços · impressão por folha (R$)' : 'Impressão por folha (R$)', MARGEM, 140)
+  ctx.fillText(dados.loja.nome ? 'Tabela de preços' : '', MARGEM, 140)
 
   const celula = (texto: string, x: number, y: number, largura: number, alinhar: CanvasTextAlign) => {
     ctx.textAlign = alinhar
@@ -86,6 +109,12 @@ export function desenharImagem(dados: Dados, tabela: Tabela, hoje: Date) {
   ctx.fillRect(MARGEM, y, LARGURA - 2 * MARGEM, 2)
 
   ctx.textAlign = 'left'
+  if (linhasObs.length) {
+    ctx.fillStyle = COR.texto
+    ctx.font = FONTE_OBS
+    linhasObs.forEach((t, i) => ctx.fillText(t, MARGEM, y + 40 + ALTURA_OBS / 2 + i * ALTURA_OBS))
+    y += blocoObs
+  }
   ctx.fillStyle = COR.suave
   ctx.font = '24px sans-serif'
   linhasRodape.forEach((t, i) => ctx.fillText(t, MARGEM, y + 48 + i * 36, LARGURA - 2 * MARGEM))

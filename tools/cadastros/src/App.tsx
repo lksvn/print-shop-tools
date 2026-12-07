@@ -3,6 +3,7 @@ import { carregarDados, DADOS_PADRAO, salvarDados, validarDados, type Dados, typ
 import { Button, Card, formatarCnpj, formatarCpf, Input, InputTelefone, Label, montar, Select, soDigitos, Textarea, toast, Topo } from '@pst/ui'
 import { exportarJson, importarJson } from '@pst/ui/storage'
 import { Endereco } from './Endereco'
+import { Prazos } from './Prazos'
 import { Precos } from './Precos'
 import './index.css'
 
@@ -83,7 +84,7 @@ function App() {
   }, [dados])
 
   const editar: Editar = (mudar) => setDados((d) => mudar(d))
-  const loja = (campo: Exclude<keyof Dados['loja'], 'endereco'>, valor: string | number) =>
+  const loja = (campo: Exclude<keyof Dados['loja'], 'endereco'>, valor: string) =>
     editar((d) => ({ ...d, loja: { ...d.loja, [campo]: valor } }))
   const pix = (campo: keyof Dados['pix'], valor: string) => editar((d) => ({ ...d, pix: { ...d.pix, [campo]: valor } }))
   const producao = (campo: keyof Dados['producao'], valor: string) =>
@@ -142,6 +143,7 @@ function App() {
           ['loja', 'Loja'],
           ['pix', 'Pix'],
           ['precos', 'Folhas e preços'],
+          ['prazos', 'Prazos'],
           ['producao', 'Produção'],
           ['mensagem', 'Mensagem de orçamento'],
         ].map(([id, nome]) => (
@@ -164,13 +166,6 @@ function App() {
               placeholder="Seg a sex, 8h às 18h"
               value={dados.loja.horario}
               onChange={(e) => loja('horario', e.target.value)}
-            />
-            <Campo
-              label="Prazo padrão (dias úteis)"
-              type="number"
-              min={0}
-              value={dados.loja.prazoDiasUteis}
-              onChange={(e) => loja('prazoDiasUteis', numero(e.target.value))}
             />
             <Endereco endereco={dados.loja.endereco} editar={editar} />
           </div>
@@ -214,6 +209,14 @@ function App() {
           descricao="Preço de cada papel em cada folha. Deixe vazio quando o papel não existe naquela folha."
         >
           <Precos dados={dados} editar={editar} avisar={setAviso} />
+        </Secao>
+
+        <Secao
+          id="prazos"
+          titulo="Prazos de produção"
+          descricao="Em dias úteis; 0 é no dia. O primeiro é o padrão: vale para os orçamentos, as respostas prontas e os pedidos novos. Cada produto pronto escolhe um destes."
+        >
+          <Prazos dados={dados} editar={editar} avisar={setAviso} />
         </Secao>
 
         <Secao id="producao" titulo="Produção" descricao="Limites para os avisos do arquivo e medidas da montagem na folha.">

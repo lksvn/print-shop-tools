@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { carregarDados } from '@pst/dados'
-import { Button, Card, montar, Topo } from '@pst/ui'
+import { Button, Card, Label, montar, Textarea, Topo } from '@pst/ui'
 import { carregar, salvar } from '@pst/ui/storage'
 import { desenharImagem, montarTabela } from './tabela'
 import './index.css'
@@ -8,19 +8,24 @@ import './index.css'
 const CHAVE = 'pst:tabela-precos:v1'
 
 // Guarda os ocultos (e não os visíveis) para um papel novo nos Cadastros já aparecer na tabela.
-function carregarOcultos(): string[] {
-  const { ocultos } = carregar(CHAVE, { ocultos: [] as unknown })
-  return Array.isArray(ocultos) ? ocultos.filter((o): o is string => typeof o === 'string') : []
+function carregarSalvo() {
+  const { ocultos, observacoes } = carregar(CHAVE, { ocultos: [] as unknown, observacoes: '' as unknown })
+  return {
+    ocultos: Array.isArray(ocultos) ? ocultos.filter((o): o is string => typeof o === 'string') : [],
+    observacoes: typeof observacoes === 'string' ? observacoes : '',
+  }
 }
 
 function App() {
   const dados = useMemo(carregarDados, [])
   const comPreco = dados.papeis.filter((p) => Object.keys(p.precos).length > 0)
-  const [ocultos, setOcultos] = useState(carregarOcultos)
-  useEffect(() => salvar(CHAVE, { ocultos }), [ocultos])
+  const [salvo] = useState(carregarSalvo)
+  const [ocultos, setOcultos] = useState(salvo.ocultos)
+  const [observacoes, setObservacoes] = useState(salvo.observacoes)
+  useEffect(() => salvar(CHAVE, { ocultos, observacoes }), [ocultos, observacoes])
 
   const tabela = montarTabela(dados, ocultos)
-  const imagem = useMemo(() => (tabela.linhas.length ? desenharImagem(dados, tabela, new Date()) : ''), [dados, ocultos])
+  const imagem = useMemo(() => (tabela.linhas.length ? desenharImagem(dados, tabela, new Date(), observacoes) : ''), [dados, ocultos, observacoes])
   const nomeArquivo = `tabela-de-precos-${new Date().toISOString().slice(0, 10)}.png`
 
   return (
@@ -62,6 +67,17 @@ function App() {
                 </label>
               ))}
             </fieldset>
+            <div className="grid gap-1.5">
+              <Label htmlFor="observacoes">Observações na imagem (opcional)</Label>
+              <Textarea
+                id="observacoes"
+                rows={4}
+                maxLength={400}
+                placeholder="Ex.: Pix com 5% de desconto. Arte não inclusa."
+                value={observacoes}
+                onChange={(e) => setObservacoes(e.target.value)}
+              />
+            </div>
             <p className="text-sm text-texto-3">
               Contato e endereço vêm dos{' '}
               <a href="../cadastros/" className="text-tinta underline">

@@ -10,7 +10,8 @@ v1 pronta (2026-11-25). Só orça as quantidades cadastradas até a pergunta 3.
 
 ## Features (v1)
 
-- [x] Cadastro de produtos: nome, tamanho final, papel e preço total por quantidade. Produto novo já vem como cartão 90×50 com 100/250/500/1000.
+- [x] Cadastro de produtos: nome, tamanho final, papel e preço total por quantidade. Produto novo já vem como cartão 90×50 no milheiro (1000).
+- [x] Prazo do produto: um dos prazos dos Cadastros (ex.: "Gráfica", de 3 a 5 dias úteis). Vai na mensagem do orçamento. Produto com acabamento (ex.: cartão laminado) é outro produto, com o seu prazo.
 - [x] Ao lado de cada quantidade, o custo só das folhas (mesma conta do Aproveitamento de folha), como piso para o preço.
 - [x] Orçar: produto e quantidade → valor, valor por unidade, mensagem (modelo dos Cadastros), WhatsApp e Pix.
 - [x] Salvamento automático com aviso, exportar/importar, e trava se o dado salvo estiver estragado.
@@ -36,6 +37,7 @@ v1 pronta (2026-11-25). Só orça as quantidades cadastradas até a pergunta 3.
 |---|---|---|
 | 2026-11-25 | Ferramenta própria com dados em `pst:produtos-prontos:v1`, e não nos Cadastros | Só ela usa os produtos hoje (regra: compartilha quando 2+ usam) |
 | 2026-11-25 | Orça só as quantidades com preço cadastrado | Não inventar regra de preço antes da pergunta 3 |
+| 2026-12-07 | Produto guarda o nome do prazo; nome que sumiu dos Cadastros usa o padrão e o editor avisa | Prazos agrupados: mudar o de gráfica muda todos os produtos |
 
 ## Notas técnicas
 

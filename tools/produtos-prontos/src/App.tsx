@@ -1,5 +1,5 @@
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
-import { carregarDados, reais, valoresAutomaticos } from '@pst/dados'
+import { carregarDados, prazoDe, reais, valoresAutomaticos } from '@pst/dados'
 import { BotaoCopiar, BotaoPix, Button, Card, faltando, Input, InputTelefone, Label, linkWhatsapp, montar, preencher, Select, toast, Topo } from '@pst/ui'
 import { exportarJson, importarJson, salvar } from '@pst/ui/storage'
 import { Editor } from './Editor'
@@ -34,7 +34,7 @@ function Orcar({ produtos }: { produtos: Produto[] }) {
   const faixas = faixasComPreco(produto)
   const faixa = faixas.find((f) => String(f.quantidade) === qtd) ?? faixas[0]
   const mensagem = preencher(dados.modeloOrcamento, {
-    ...valoresAutomaticos(dados),
+    ...valoresAutomaticos(dados, new Date(), prazoDe(dados, produto.prazo)),
     cliente: cliente.trim(),
     itens: `• ${faixa.quantidade} × ${produto.nome} (${produto.papel}): ${reais(faixa.preco)}`,
     total: reais(faixa.preco),

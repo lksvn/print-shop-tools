@@ -174,7 +174,7 @@ function Exemplo() {
           <Button
             variante="secundario"
             onClick={() => {
-              if (!confirm('Apagar os dados de exemplo (cadastros, respostas, pedidos e produtos)?')) return
+              if (!confirm('Apagar os dados de exemplo (cadastros, respostas, pedidos, produtos e tabela de preços)?')) return
               apagarExemplo()
               setCarregado(false)
               location.reload()

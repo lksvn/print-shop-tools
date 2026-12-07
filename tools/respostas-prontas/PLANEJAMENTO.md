@@ -11,7 +11,7 @@ v1 pronta (2026-11-17).
 ## Features (v1)
 
 - [x] Lista de respostas com título e texto, com busca pelo título.
-- [x] Campos automáticos vindos dos Cadastros: `{loja}`, `{telefone}`, `{endereco}`, `{horario}`, `{pix}`, `{prazo}`, `{prazoDias}`, `{sangria}`, `{margem}`, `{dpi}`. No editor, um clique insere o campo onde está o cursor. O prazo vira uma data: "fica pronto até quinta, 19/11", contando só dias úteis.
+- [x] Campos automáticos vindos dos Cadastros: `{loja}`, `{telefone}`, `{endereco}`, `{horario}`, `{pix}`, `{prazo}`, `{prazoDias}`, `{sangria}`, `{margem}`, `{dpi}`. No editor, um clique insere o campo onde está o cursor. `{prazo}` é o prazo padrão dos Cadastros: "hoje", uma data ("quinta, 19/11", só dias úteis) ou "de 3 a 5 dias úteis".
 - [x] Campos digitados na hora: `{cliente}`, `{valor}`. A ferramenta pede só os que aparecem no texto.
 - [x] Botões **Copiar** e **Enviar pelo WhatsApp** (wa.me, com telefone opcional).
 - [x] Criar, editar e apagar respostas (confirmando antes de apagar).

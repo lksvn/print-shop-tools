@@ -2,7 +2,7 @@
 // Sem telefones e sem chave Pix real, para nenhum botão de WhatsApp ou Pix chegar a uma pessoa de verdade.
 import { CHAVE_FILA, DADOS_PADRAO, salvarDados, validarDados, type Dados, type Etapa, type Fila, type Pagamento, type Pedido } from '@pst/dados'
 
-const CHAVES = ['pst:dados:v1', CHAVE_FILA, 'pst:respostas-prontas:v1', 'pst:produtos-prontos:v1']
+const CHAVES = ['pst:dados:v1', CHAVE_FILA, 'pst:respostas-prontas:v1', 'pst:produtos-prontos:v1', 'pst:tabela-precos:v1']
 const MARCA = 'pst:exemplo'
 
 export const temDados = () => CHAVES.some((k) => localStorage.getItem(k) !== null)
@@ -15,8 +15,8 @@ const dados: Dados = {
     telefone: '',
     endereco: { cep: '', rua: 'Rua Exemplo', numero: '100', complemento: '', bairro: 'Centro', cidade: 'Curitiba', uf: 'PR' },
     horario: 'Seg a sex, 8h às 18h · Sáb, 8h às 12h',
-    prazoDiasUteis: 2,
   },
+  prazos: [...DADOS_PADRAO.prazos, { nome: 'Gráfica com laminação', de: 4, ate: 6 }],
   // Chave aleatória do exemplo do manual do Banco Central: não existe de verdade.
   pix: { tipo: 'aleatoria', chave: '123e4567-e12b-12d1-a456-426655440000', recebedor: 'Grafica Exemplo' },
   papeis: [
@@ -54,7 +54,7 @@ const fila: Fila = {
   ultimoBackup: null,
   pedidos: [
     pedido('Ana (exemplo)', 'Convite de casamento, 80 unidades', 'arquivo', 1, { prazo: prazoEm(6) }),
-    pedido('Bruno (exemplo)', '100 cartões de visita, couchê 240g', 'orcamento', 4, { valor: 45 }),
+    pedido('Bruno (exemplo)', '1000 cartões de visita, couchê 240g', 'orcamento', 4, { valor: 330 }),
     pedido('Carla (exemplo)', '50 adesivos redondos com recorte', 'aprovado', 0, {
       valor: 64,
       prazo: prazoEm(3),
@@ -76,8 +76,9 @@ const fila: Fila = {
 // shortcut: formato de tools/produtos-prontos/src/produtos.ts; se mudar, atualizar aqui (a ferramenta avisa se não reconhecer).
 const faixas = (lista: [number, number][]) => lista.map(([quantidade, preco]) => ({ quantidade, preco }))
 const produtos = [
-  { id: crypto.randomUUID(), nome: 'Cartão de visita', larguraMm: 90, alturaMm: 50, papel: 'Couchê 240g', faixas: faixas([[100, 45], [250, 95], [500, 175], [1000, 330]]) },
-  { id: crypto.randomUUID(), nome: 'Panfleto A5', larguraMm: 148, alturaMm: 210, papel: 'Sulfite color 90g', faixas: faixas([[100, 130], [500, 600], [1000, 1150]]) },
+  { id: crypto.randomUUID(), nome: 'Cartão de visita', larguraMm: 90, alturaMm: 50, papel: 'Couchê 240g', prazo: 'Gráfica', faixas: faixas([[1000, 330], [2000, 600]]) },
+  { id: crypto.randomUUID(), nome: 'Cartão de visita laminado', larguraMm: 90, alturaMm: 50, papel: 'Couchê 240g', prazo: 'Gráfica com laminação', faixas: faixas([[1000, 420], [2000, 780]]) },
+  { id: crypto.randomUUID(), nome: 'Panfleto A5', larguraMm: 148, alturaMm: 210, papel: 'Sulfite color 90g', prazo: 'Impressão digital', faixas: faixas([[100, 130], [500, 600], [1000, 1150]]) },
 ]
 
 export function carregarExemplo() {
@@ -85,10 +86,11 @@ export function carregarExemplo() {
   localStorage.setItem(CHAVE_FILA, JSON.stringify(fila))
   localStorage.setItem('pst:produtos-prontos:v1', JSON.stringify({ produtos }))
   localStorage.removeItem('pst:respostas-prontas:v1') // as respostas padrão já servem de exemplo
+  const observacoes = 'Pix com 5% de desconto.\nArte não inclusa: criação a combinar antes de começar.'
+  localStorage.setItem('pst:tabela-precos:v1', JSON.stringify({ ocultos: [], observacoes }))
   localStorage.setItem(MARCA, '1')
 }
 
 export function apagarExemplo() {
-  // A escolha de papéis da Tabela de preços aponta para papéis do exemplo: sai junto.
-  for (const k of [...CHAVES, 'pst:tabela-precos:v1', MARCA]) localStorage.removeItem(k)
+  for (const k of [...CHAVES, MARCA]) localStorage.removeItem(k)
 }

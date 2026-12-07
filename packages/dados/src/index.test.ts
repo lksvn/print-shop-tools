@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { calcularOrcamento, DADOS_PADRAO, textoDosItens, ENDERECO_VAZIO, valoresAutomaticos, formatarEndereco, removerFolha, renomearFolha, validarDados } from './index'
+import { calcularOrcamento, DADOS_PADRAO, textoDosItens, ENDERECO_VAZIO, prazoDe, textoPrazo, valoresAutomaticos, formatarEndereco, removerFolha, renomearFolha, validarDados } from './index'
 
 describe('validarDados', () => {
   it('aceita os dados padrão', () => {
@@ -65,9 +65,29 @@ describe('pix', () => {
   })
 })
 
-describe('valoresAutomaticos', () => {
-  it('monta o prazo em dias úteis a partir de hoje', () => {
-    expect(valoresAutomaticos(DADOS_PADRAO, new Date('2026-11-17T12:00:00')).prazo).toBe('quinta-feira, 19/11')
+describe('prazos', () => {
+  const terca = new Date('2026-11-17T12:00:00')
+  it('padrão é no dia; produto pode usar outro prazo', () => {
+    expect(valoresAutomaticos(DADOS_PADRAO, terca).prazo).toBe('hoje')
+    expect(valoresAutomaticos(DADOS_PADRAO, terca, prazoDe(DADOS_PADRAO, 'Gráfica'))).toMatchObject({ prazo: 'de 3 a 5 dias úteis', prazoDias: '3 a 5' })
+  })
+  it('prazo fixo vira data; intervalo começando em 0 vira "até"', () => {
+    expect(textoPrazo({ nome: 'x', de: 2, ate: 2 }, terca)).toBe('quinta-feira, 19/11')
+    expect(textoPrazo({ nome: 'x', de: 0, ate: 2 }, terca)).toBe('até 2 dias úteis')
+  })
+  it('nome que não existe mais usa o padrão', () => {
+    expect(prazoDe(DADOS_PADRAO, 'Apagado').nome).toBe('Impressão digital')
+  })
+  it('dados antigos: prazo único mudado pela loja vira o padrão; o antigo padrão (2) dá lugar aos novos', () => {
+    const { prazos: _p, ...semPrazos } = DADOS_PADRAO
+    const antigo = (n: number) => ({ ...semPrazos, loja: { ...DADOS_PADRAO.loja, prazoDiasUteis: n } })
+    expect(validarDados(antigo(2)).prazos).toEqual(DADOS_PADRAO.prazos)
+    expect(validarDados(antigo(1)).prazos[0]).toEqual({ nome: 'Impressão digital', de: 1, ate: 1 })
+    expect(validarDados(antigo(1)).loja).not.toHaveProperty('prazoDiasUteis')
+  })
+  it('"até" menor que "de" vira igual; lista vazia é rejeitada', () => {
+    expect(validarDados({ ...DADOS_PADRAO, prazos: [{ nome: 'x', de: 4, ate: 1 }] }).prazos[0].ate).toBe(4)
+    expect(() => validarDados({ ...DADOS_PADRAO, prazos: [] })).toThrow('prazos')
   })
 })
 

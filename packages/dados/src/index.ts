@@ -18,12 +18,14 @@ export type TipoChavePix = (typeof TIPOS_CHAVE_PIX)[number] | '' // '' = ainda n
 
 export type Folha = { nome: string; larguraMm: number; alturaMm: number }
 export type Papel = { nome: string; precos: Record<string, number> } // chave = nome da folha; ausente = indisponível
+export type Prazo = { nome: string; de: number; ate: number } // dias úteis; 0 = no dia
 
 export type Dados = {
-  loja: { nome: string; telefone: string; endereco: Endereco; horario: string; prazoDiasUteis: number }
+  loja: { nome: string; telefone: string; endereco: Endereco; horario: string }
   pix: { tipo: TipoChavePix; chave: string; recebedor: string } // cidade do Pix = cidade do endereço
   folhas: Folha[]
   papeis: Papel[]
+  prazos: Prazo[] // o primeiro é o padrão; produtos prontos escolhem um pelo nome
   producao: {
     sangriaMm: number
     margemMm: number // margem de segurança do texto até o corte
@@ -40,7 +42,7 @@ export const CHAVE_DADOS = 'pst:dados:v1'
 export const ENDERECO_VAZIO: Endereco = { cep: '', rua: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '' }
 
 export const DADOS_PADRAO: Dados = {
-  loja: { nome: '', telefone: '', endereco: ENDERECO_VAZIO, horario: '', prazoDiasUteis: 2 },
+  loja: { nome: '', telefone: '', endereco: ENDERECO_VAZIO, horario: '' },
   pix: { tipo: '', chave: '', recebedor: '' },
   folhas: [
     { nome: 'A6', larguraMm: 105, alturaMm: 148 },
@@ -51,6 +53,11 @@ export const DADOS_PADRAO: Dados = {
   papeis: ['Couchê 240g', 'Sulfite color 90g', 'Sulfite 75g P/B', 'Couchê adesivo 150g', 'Couchê adesivo com recorte'].map(
     (nome) => ({ nome, precos: {} }),
   ),
+  // Do especialista (2026-12-07): impressão digital sai no dia; produto de gráfica leva de 3 a 5 dias úteis.
+  prazos: [
+    { nome: 'Impressão digital', de: 0, ate: 0 },
+    { nome: 'Gráfica', de: 3, ate: 5 },
+  ],
   // shortcut: espacoMm e margemMaquinaMm são palpites até o especialista responder (aproveitamento, perguntas 2 e 3).
   producao: { sangriaMm: 3, margemMm: 5, dpi: 300, fontePt: 10, espacoMm: 2, margemMaquinaMm: 5 },
   modeloOrcamento: 'Olá, {cliente}! Segue o orçamento:\n\n{itens}\n\nTotal: {total}\nPrazo: {prazo}\n\n{loja}',
@@ -118,6 +125,23 @@ export function formatarEndereco(e: Endereco) {
   return [linha1, [e.bairro, cidade].filter(Boolean).join(', ')].filter(Boolean).join(' – ')
 }
 
+function lerPrazos(v: unknown, antigo: unknown): Prazo[] {
+  // Até 2026-12-07 havia um prazo só (loja.prazoDiasUteis). Se a loja tinha mudado o antigo padrão (2), ele vira o prazo padrão.
+  if (v === undefined) {
+    if (antigo === undefined || antigo === 2) return DADOS_PADRAO.prazos
+    const n = numero(antigo, 'loja.prazoDiasUteis')
+    return [{ ...DADOS_PADRAO.prazos[0], de: n, ate: n }, ...DADOS_PADRAO.prazos.slice(1)]
+  }
+  const prazos = lista(v, 'prazos').map((p, i) => {
+    const o = obj(p, `prazos[${i}]`)
+    const de = numero(o.de, `prazos[${i}].de`)
+    // "Até" menor que "de" (no meio da digitação) vira igual a "de".
+    return { nome: texto(o.nome, `prazos[${i}].nome`), de, ate: Math.max(de, numero(o.ate, `prazos[${i}].ate`)) }
+  })
+  if (prazos.length === 0) erro('prazos', 'uma lista com pelo menos um prazo')
+  return prazos
+}
+
 function tipoChave(v: unknown): TipoChavePix {
   if (v === undefined) return '' // formato antigo, sem tipo
   if (v === '' || TIPOS_CHAVE_PIX.includes(v as never)) return v as TipoChavePix
@@ -136,7 +160,6 @@ export function validarDados(entrada: unknown): Dados {
       telefone: texto(loja.telefone, 'loja.telefone'),
       endereco: endereco(loja.endereco),
       horario: texto(loja.horario, 'loja.horario'),
-      prazoDiasUteis: numero(loja.prazoDiasUteis, 'loja.prazoDiasUteis'),
     },
     pix: {
       tipo: tipoChave(pix.tipo),
@@ -161,6 +184,7 @@ export function validarDados(entrada: unknown): Dados {
         ),
       }
     }),
+    prazos: lerPrazos(d.prazos, loja.prazoDiasUteis),
     producao: {
       sangriaMm: numero(producao.sangriaMm, 'producao.sangriaMm'),
       margemMm: numero(producao.margemMm, 'producao.margemMm'),
@@ -206,22 +230,34 @@ export const CAMPOS_AUTOMATICOS = {
   endereco: 'endereço',
   horario: 'horário',
   pix: 'chave Pix',
-  prazo: 'data de entrega (hoje + prazo)',
+  prazo: 'prazo de entrega ("hoje", data ou "de 3 a 5 dias úteis")',
   prazoDias: 'prazo em dias úteis',
   sangria: 'sangria (mm)',
   margem: 'margem de segurança (mm)',
   dpi: 'resolução mínima',
 } as const
 
-export function valoresAutomaticos(dados: Dados, hoje = new Date()): Record<keyof typeof CAMPOS_AUTOMATICOS, string> {
+/** Prazo pelo nome; nome que não existe mais (ou vazio) usa o padrão, o primeiro da lista. */
+export const prazoDe = (dados: Dados, nome?: string) => dados.prazos.find((p) => p.nome === nome) ?? dados.prazos[0]
+
+/** "hoje", uma data ("sexta-feira, 12/12") ou um intervalo ("de 3 a 5 dias úteis"). */
+// shortcut: intervalo sai em dias, não em datas, até o especialista dizer qual prefere na mensagem (Cadastros, pergunta 5).
+export function textoPrazo(p: Prazo, hoje = new Date()) {
+  if (p.ate === 0) return 'hoje'
+  if (p.de === p.ate) return formatarData(somarDiasUteis(hoje, p.ate))
+  return p.de === 0 ? `até ${p.ate} dias úteis` : `de ${p.de} a ${p.ate} dias úteis`
+}
+
+/** Campos automáticos das mensagens. `prazo` muda por produto; sem ele, vale o prazo padrão. */
+export function valoresAutomaticos(dados: Dados, hoje = new Date(), prazo = dados.prazos[0]): Record<keyof typeof CAMPOS_AUTOMATICOS, string> {
   return {
     loja: dados.loja.nome,
     telefone: formatarTelefone(dados.loja.telefone),
     endereco: formatarEndereco(dados.loja.endereco),
     horario: dados.loja.horario,
     pix: dados.pix.chave,
-    prazo: formatarData(somarDiasUteis(hoje, dados.loja.prazoDiasUteis)),
-    prazoDias: String(dados.loja.prazoDiasUteis),
+    prazo: textoPrazo(prazo, hoje),
+    prazoDias: prazo.de === prazo.ate ? String(prazo.ate) : `${prazo.de} a ${prazo.ate}`,
     sangria: String(dados.producao.sangriaMm),
     margem: String(dados.producao.margemMm),
     dpi: String(dados.producao.dpi),

@@ -19,7 +19,7 @@ export function respostasPadrao(): Resposta[] {
     { titulo: 'Arquivo recebido', texto: 'Recebi o arquivo, {cliente}! Vou conferir e já te passo o orçamento.' },
     {
       titulo: 'Prazo de entrega',
-      texto: 'O prazo é de {prazoDias} dias úteis depois da aprovação. Aprovando hoje, fica pronto {prazo}.',
+      texto: 'O prazo de produção é {prazo}, contando da aprovação da arte.',
     },
     { titulo: 'Pagamento por Pix', texto: 'O valor ficou em R$ {valor}.\nChave Pix: {pix}\n\nDepois é só mandar o comprovante por aqui.' },
     { titulo: 'Endereço e horário', texto: 'Estamos em {endereco}.\nHorário de atendimento: {horario}.' },

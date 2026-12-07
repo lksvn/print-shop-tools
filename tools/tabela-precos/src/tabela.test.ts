@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DADOS_PADRAO, type Dados } from '@pst/dados'
-import { montarTabela, rodape } from './tabela'
+import { montarTabela, quebrarLinhas, rodape } from './tabela'
 
 const dados: Dados = {
   ...DADOS_PADRAO,
@@ -36,6 +36,23 @@ describe('montarTabela', () => {
 describe('rodape', () => {
   it('pula campos vazios da loja e sempre traz a data', () => {
     const linhas = rodape(DADOS_PADRAO, new Date(2026, 10, 25))
-    expect(linhas).toEqual(['Preços válidos em 25/11/2026. Valores por folha impressa.'])
+    expect(linhas).toEqual(['Preços válidos em 25/11/2026.'])
+  })
+})
+
+describe('quebrarLinhas', () => {
+  const ate10 = (l: string) => l.length <= 10
+
+  it('quebra por palavra e mantém as linhas digitadas', () => {
+    expect(quebrarLinhas('Pix com 5% de desconto\nEntrega grátis', ate10)).toEqual(['Pix com 5%', 'de', 'desconto', 'Entrega', 'grátis'])
+  })
+
+  it('vazio não gera linha; linha em branco no meio é mantida', () => {
+    expect(quebrarLinhas('  \n ', ate10)).toEqual([])
+    expect(quebrarLinhas('a\n\nb', ate10)).toEqual(['a', '', 'b'])
+  })
+
+  it('palavra maior que a largura fica inteira na sua linha', () => {
+    expect(quebrarLinhas('ok palavragrandedemais', ate10)).toEqual(['ok', 'palavragrandedemais'])
   })
 })

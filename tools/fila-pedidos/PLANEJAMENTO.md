@@ -29,7 +29,7 @@ Cartão parado há muito tempo fica destacado (ex.: orçamento enviado há 3 dia
 - [x] Busca por nome ou telefone.
 - [x] Mensagem curta por etapa no botão WhatsApp (ex.: "seu pedido está pronto para retirar"). Ainda fixa no código; pode passar a usar as Respostas prontas.
 - [x] Exportar/importar (backup).
-- [x] Prazo de entrega (padrão: prazo dos Cadastros), observações para a produção e pagamentos (valor, forma, data) no pedido. O cartão mostra o prazo e quanto falta.
+- [x] Prazo de entrega (padrão: o "até" do prazo padrão dos Cadastros), observações para a produção e pagamentos (valor, forma, data) no pedido. O cartão mostra o prazo e quanto falta.
 - [x] Botão "OS" em cada pedido, que abre a Ordem de serviço / recibo.
 
 ## Futuras features

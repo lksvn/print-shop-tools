@@ -16,6 +16,7 @@ v1 pronta (2026-11-25). Mostra preço por folha; pode mudar para produtos confor
 - [x] Baixar como imagem PNG (1080 px de largura) para mandar no WhatsApp.
 - [x] Imprimir: sai só a tabela, igual à imagem.
 - [x] Data "preços válidos em" no rodapé.
+- [x] Observações opcionais (ex.: desconto no Pix, arte não inclusa), entre a tabela e o rodapé. O texto fica salvo.
 
 ## Futuras features
 
@@ -42,7 +43,7 @@ A resposta 2 decide se esta tabela mostra folhas ou produtos.
 
 ## Notas técnicas
 
-- `src/tabela.ts`: `montarTabela` e `rodape` (puras, testadas em `tabela.test.ts`) e `desenharImagem` (canvas → PNG).
+- `src/tabela.ts`: `montarTabela`, `rodape` e `quebrarLinhas` (puras, testadas em `tabela.test.ts`) e `desenharImagem` (canvas → PNG).
 - `src/App.tsx`: escolha dos papéis, prévia, Baixar imagem e Imprimir (`print:hidden` esconde o resto da tela).
-- Só lê `@pst/dados`. A lista de papéis ocultos fica em `pst:tabela-precos:v1`.
+- Só lê `@pst/dados`. A lista de papéis ocultos e as observações ficam em `pst:tabela-precos:v1`.
 - A única configuração própria é a lista de papéis ocultos, simples de refazer: não precisa de exportar/importar (entra no Backup geral do hub, quando existir).

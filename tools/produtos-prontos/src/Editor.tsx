@@ -1,6 +1,6 @@
 // Cadastro dos produtos: nome, tamanho, papel e preço por quantidade, com o custo das folhas como referência.
 import { useMemo } from 'react'
-import { carregarDados, reais } from '@pst/dados'
+import { carregarDados, prazoDe, reais } from '@pst/dados'
 import { Button, Input, InputMoeda, Label, Select } from '@pst/ui'
 import { custoDasFolhas, novoProduto, type Produto } from './produtos'
 
@@ -12,7 +12,7 @@ function EditorProduto({ p, papeis, aoMudar, aoRemover }: { p: Produto; papeis: 
   const faixa = (i: number, m: Partial<Produto['faixas'][number]>) => aoMudar({ ...p, faixas: p.faixas.map((f, j) => (j === i ? { ...f, ...m } : f)) })
   return (
     <li className="grid gap-4 border-t border-borda pt-4 first:border-0 first:pt-0">
-      <div className="grid gap-4 sm:grid-cols-[1fr_6rem_6rem_12rem]">
+      <div className="grid gap-4 sm:grid-cols-[1fr_6rem_6rem_12rem_12rem]">
         <div className="grid gap-1.5">
           <Label htmlFor={id('nome')}>Produto</Label>
           <Input id={id('nome')} value={p.nome} onChange={(e) => aoMudar({ ...p, nome: e.target.value })} />
@@ -33,6 +33,17 @@ function EditorProduto({ p, papeis, aoMudar, aoRemover }: { p: Produto; papeis: 
               <option key={n}>{n}</option>
             ))}
           </Select>
+        </div>
+        <div className="grid gap-1.5">
+          <Label htmlFor={id('prazo')}>Prazo</Label>
+          <Select id={id('prazo')} value={prazoDe(dados, p.prazo).nome} onChange={(e) => aoMudar({ ...p, prazo: e.target.value })}>
+            {dados.prazos.map((pr) => (
+              <option key={pr.nome}>{pr.nome}</option>
+            ))}
+          </Select>
+          {p.prazo && prazoDe(dados, p.prazo).nome !== p.prazo && (
+            <p className="text-xs text-alerta">O prazo "{p.prazo}" não existe mais nos Cadastros: usando o padrão.</p>
+          )}
         </div>
       </div>
 

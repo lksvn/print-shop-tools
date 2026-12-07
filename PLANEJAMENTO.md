@@ -56,7 +56,8 @@ Regra: **um dado vai para o compartilhado quando 2 ou mais ferramentas usam esse
 - Rascunho do formato:
   ```ts
   type Dados = {
-    loja: { nome: string; telefone: string; endereco: { cep, rua, numero, complemento, bairro, cidade, uf }; horario: string; prazoDiasUteis: number }
+    loja: { nome: string; telefone: string; endereco: { cep, rua, numero, complemento, bairro, cidade, uf }; horario: string }
+    prazos: { nome: string; de: number; ate: number }[] // dias úteis; o primeiro é o padrão
     pix: { tipo: TipoChavePix; chave: string; recebedor: string } // cidade = endereço.cidade
     folhas: { nome: string; larguraMm: number; alturaMm: number }[]
     papeis: { nome: string; precos: Record<string, number> }[]   // chave = nome da folha; ausente = indisponível

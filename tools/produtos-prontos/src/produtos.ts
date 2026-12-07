@@ -4,16 +4,18 @@ import { montar, precoDe, type Dados } from '@pst/dados'
 export const CHAVE = 'pst:produtos-prontos:v1'
 
 export type Faixa = { quantidade: number; preco: number } // preço total daquela quantidade
-export type Produto = { id: string; nome: string; larguraMm: number; alturaMm: number; papel: string; faixas: Faixa[] }
+// prazo = nome de um prazo dos Cadastros; vazio ou que não existe mais usa o padrão.
+export type Produto = { id: string; nome: string; larguraMm: number; alturaMm: number; papel: string; prazo: string; faixas: Faixa[] }
 
-/** Produto novo já vem como cartão de visita com as quantidades mais comuns e preço zerado. */
-export const novoProduto = (papel: string): Produto => ({
+/** Produto novo já vem como cartão de visita no milheiro (como o especialista vende) e preço zerado. */
+export const novoProduto = (papel: string, prazo = ''): Produto => ({
   id: crypto.randomUUID(),
   nome: 'Cartão de visita',
   larguraMm: 90,
   alturaMm: 50,
   papel,
-  faixas: [100, 250, 500, 1000].map((quantidade) => ({ quantidade, preco: 0 })),
+  prazo,
+  faixas: [{ quantidade: 1000, preco: 0 }],
 })
 
 const numero = (v: unknown, min: number) => typeof v === 'number' && Number.isFinite(v) && v >= min
@@ -24,13 +26,14 @@ export function validarProdutos(entrada: unknown): Produto[] | null {
   const lista: Produto[] = []
   for (const p of entrada as Record<string, unknown>[]) {
     if (!p || typeof p.id !== 'string' || typeof p.nome !== 'string' || typeof p.papel !== 'string') return null
+    if (p.prazo !== undefined && typeof p.prazo !== 'string') return null // ausente = salvo antes dos prazos
     if (!numero(p.larguraMm, 0) || !numero(p.alturaMm, 0) || !Array.isArray(p.faixas)) return null
     const faixas: Faixa[] = []
     for (const f of p.faixas as Record<string, unknown>[]) {
       if (!f || !numero(f.quantidade, 1) || !numero(f.preco, 0)) return null
       faixas.push({ quantidade: Math.floor(f.quantidade as number), preco: f.preco as number })
     }
-    lista.push({ id: p.id, nome: p.nome, larguraMm: p.larguraMm as number, alturaMm: p.alturaMm as number, papel: p.papel, faixas })
+    lista.push({ id: p.id, nome: p.nome, larguraMm: p.larguraMm as number, alturaMm: p.alturaMm as number, papel: p.papel, prazo: (p.prazo as string | undefined) ?? '', faixas })
   }
   return lista
 }
